@@ -1,0 +1,48 @@
+﻿@page "/MiVista"
+@using blazor.Components.Data
+@inject Servicios.ServicioControlador ServicioControlador
+
+@rendermode InteractiveServer
+
+
+<h3>Juegos</h3>
+
+<ul>
+    @foreach (var j in juegos)
+    {
+        <li>
+            @j.Nombre
+            @(j.Jugado ? "ya jugado" : "pendiente");
+              <input type="checkbox" checked="@j.Jugado" @onclick="() => CambiarJugado(j)" />
+
+        </li>
+    }
+</ul>
+
+<div>
+    <input @bind="newJuego.Nombre" placeholder="Nuevo Juego" />
+    <button @onclick="AgregarJuego">AgregarJuego</button>
+</div>
+
+@code {
+    private List<Juego> juegos = new();
+    private Juego newJuego = new();
+    private void CambiarJugado(Juego j)
+    {
+        Console.WriteLine("me cambiaron");
+    }
+    private async Task AgregarJuego()
+    {
+        if (!string.IsNullOrWhiteSpace(newJuego.Nombre))
+        {
+            ServicioControlador.AgregarJuego(newJuego);
+            juegos = await ServicioControlador.ObtenerJuegos();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        juegos = await ServicioControlador.ObtenerJuegos();
+
+    }
+}
